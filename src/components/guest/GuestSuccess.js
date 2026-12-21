@@ -1,11 +1,11 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import Toast from 'react-native-toast-message';
 import { login } from '../../redux/authSlice';
-import { claimGuestAccount, clearGuestSession, shareTracking, trackingUrl } from '../../services/guestSession';
+import { claimGuestAccount, clearGuestSession, getGuestSession, shareTracking, trackingUrl } from '../../services/guestSession';
 import { Button, PressableScale, Text } from '../../ui';
 import TextField from '../../ui/TextField';
 import { colors, radius, useTheme, themedStyles } from '../../theme';
@@ -21,7 +21,20 @@ function GuestSuccess({ reference, trackingToken, verified, callback = false, na
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState(false);
+  // Numéro déjà lié à un compte : on propose de se connecter au lieu de créer un compte
+  const [hasAccount, setHasAccount] = useState(false);
   const url = trackingUrl(reference, trackingToken);
+
+  useEffect(() => {
+    let alive = true;
+    getGuestSession().then((s) => { if (alive) setHasAccount(!!s?.accountExists); });
+    return () => { alive = false; };
+  }, []);
+
+  const goLogin = async () => {
+    await clearGuestSession();
+    navigation.navigate('QuickAuth', { returnScreen: 'Orders' });
+  };
 
   const claim = async () => {
     if (password.length < 6) { setError('Au moins 6 caractères.'); return; }
@@ -71,6 +84,17 @@ function GuestSuccess({ reference, trackingToken, verified, callback = false, na
           <Text variant="title" color="success">Votre compte est créé 🎉</Text>
           <Text variant="caption" color="textSecondary">Vos commandes et vos points sont dans votre compte.</Text>
           <Button title="Voir mes commandes" size="md" full onPress={() => navigation.navigate('Orders')} style={styles.mt10} />
+        </View>
+      ) : hasAccount ? (
+        <View style={[styles.card, styles.claim, { backgroundColor: colors.primarySoft, borderColor: colors.primary + '55' }]}>
+          <View style={styles.row}>
+            <Ionicons name="checkmark-circle" size={18} color={colors.primary} />
+            <Text variant="title" style={styles.flex}>Commande ajoutée à votre compte</Text>
+          </View>
+          <Text variant="caption" color="textSecondary" style={styles.mb8}>
+            Ce numéro a déjà un compte Ihambaobab : cette commande et vos Baobab Points y sont enregistrés. Connectez-vous pour retrouver toutes vos commandes.
+          </Text>
+          <Button title="Se connecter" icon="log-in-outline" size="md" full onPress={goLogin} />
         </View>
       ) : verified ? (
         <View style={[styles.card, styles.claim, { backgroundColor: colors.primarySoft, borderColor: colors.primary + '55' }]}>

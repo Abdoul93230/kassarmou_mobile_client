@@ -48,6 +48,8 @@ const fromApi = (d, fallback) => ({
   phone: d.user?.phoneNumber || fallback.phone,
   name: d.user?.name || fallback.name,
   userId: d.user?.id,
+  // Le numéro appartient déjà à un vrai compte : la commande y est rattachée, on propose de se connecter
+  accountExists: !!d.accountExists,
 });
 
 /** Session invité pour ce numéro, sans SMS si possible (session vérifiée réutilisée 90 jours) */
