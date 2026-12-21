@@ -116,6 +116,17 @@ export default function TrackingScreen({ route, navigation }) {
             ) : null}
           </View>
 
+          {order.trace?.deliveryCode && !st.cancelled ? (
+            <View style={[styles.card, styles.codeCard, { backgroundColor: colors.primarySoft, borderColor: colors.primary }]}>
+              <Ionicons name="key-outline" size={22} color={colors.primaryDark || colors.primary} />
+              <View style={styles.flex}>
+                <Text variant="title">Code de livraison</Text>
+                <Text variant="caption" color="textSecondary">Donnez-le au livreur seulement quand vous avez le colis en main.</Text>
+              </View>
+              <Text variant="h1" color="primaryDark" style={styles.codeText} selectable>{order.trace.deliveryCode}</Text>
+            </View>
+          ) : null}
+
           <View style={[styles.card, { backgroundColor: colors.surface }]}>
             <Text variant="h3" style={styles.mb8}>Livraison</Text>
             {order.livraison?.customerName ? <Text variant="body">Pour {order.livraison.customerName}</Text> : null}
@@ -149,6 +160,8 @@ export default function TrackingScreen({ route, navigation }) {
 }
 
 const styles = themedStyles((colors) => ({
+  codeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5 },
+  codeText: { letterSpacing: 6, fontVariant: ['tabular-nums'] },
   screen: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   pad: { padding: GUTTER },

@@ -23,7 +23,7 @@ const apiClient = axios.create({
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Routes ouvertes à la commande sans compte
-const GUEST_ROUTES = /\/(createCommande|updateCommande|getCommandesById\/|getCommandeByReference\/|api\/orders\/[^/]+\/share)/;
+const GUEST_ROUTES = /\/(createCommande|updateCommande|getCommandesById\/|getCommandeByReference\/|api\/orders\/[^/]+\/share|api\/track\/)/;
 
 // Intercepteur pour ajouter le token à chaque requête
 apiClient.interceptors.request.use(
